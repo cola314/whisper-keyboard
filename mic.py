@@ -5,10 +5,12 @@ Enter 누르면 녹음 시작, 다시 Enter 누르면 인식
 import numpy as np
 import sounddevice as sd
 import whisper
+import torch
 
 # 설정
 SAMPLE_RATE = 16000
-MODEL_NAME = "small"
+MODEL_NAME = "medium"
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 
 def record_audio():
@@ -28,8 +30,8 @@ def record_audio():
 
 def main():
     # 모델 로드
-    print(f"'{MODEL_NAME}' 모델 로딩 중...")
-    model = whisper.load_model(MODEL_NAME)
+    print(f"'{MODEL_NAME}' 모델 로딩 중... (Device: {DEVICE})")
+    model = whisper.load_model(MODEL_NAME, device=DEVICE)
     print("모델 로드 완료!\n")
 
     while True:

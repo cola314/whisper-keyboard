@@ -9,7 +9,7 @@ import torch
 
 # 설정
 SAMPLE_RATE = 16000
-MODEL_NAME = "medium"
+MODEL_NAME = "large"
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 

@@ -1,7 +1,7 @@
 """
 Whisper 키보드 데스크톱 앱 (클라우드 버전)
 OpenAI Whisper API 사용
-Ctrl+Alt+V로 음성 녹음 및 텍스트 입력
+Ctrl+Shift+H로 음성 녹음 및 텍스트 입력
 """
 import threading
 import queue
@@ -24,7 +24,7 @@ load_dotenv()
 
 # 설정
 SAMPLE_RATE = 16000
-HOTKEY = "ctrl+alt+v"
+HOTKEY = "ctrl+shift+h"
 
 
 class WhisperKeyboardCloudApp:

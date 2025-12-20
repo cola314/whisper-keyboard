@@ -36,39 +36,70 @@ class WhisperKeyboardApp:
 
         # GUI 초기화
         self.root = tk.Tk()
-        self.root.title("Whisper Keyboard")
+        self.root.title("🎤 Whisper Keyboard")
         self.root.attributes('-topmost', True)  # 항상 최상위
-        self.root.geometry("250x100+1650+20")  # 우상단 위치
+        self.root.geometry("320x180+1600+20")  # 우상단 위치, 크기 증가
         self.root.resizable(False, False)
+        self.root.configure(bg="#2C3E50")  # 다크 블루 배경
+
+        # 메인 프레임
+        main_frame = tk.Frame(self.root, bg="#2C3E50")
+        main_frame.pack(fill="both", expand=True, padx=20, pady=20)
+
+        # 타이틀
+        title_label = tk.Label(
+            main_frame,
+            text="🎤 Whisper Local",
+            font=("맑은 고딕", 16, "bold"),
+            bg="#2C3E50",
+            fg="#ECF0F1"
+        )
+        title_label.pack(pady=(0, 15))
+
+        # 상태 프레임
+        status_frame = tk.Frame(main_frame, bg="#34495E", relief="flat", bd=0)
+        status_frame.pack(fill="x", pady=(0, 15))
 
         # 상태 레이블
-        self.status_label = ttk.Label(
-            self.root,
+        self.status_label = tk.Label(
+            status_frame,
             text="⏸️ 대기 중",
-            font=("맑은 고딕", 14),
-            anchor="center"
+            font=("맑은 고딕", 14, "bold"),
+            bg="#34495E",
+            fg="#ECF0F1",
+            pady=12
         )
-        self.status_label.pack(pady=10, fill="x")
+        self.status_label.pack(fill="x")
 
         # 단축키 안내
-        self.hotkey_label = ttk.Label(
-            self.root,
+        self.hotkey_label = tk.Label(
+            main_frame,
             text=f"단축키: {HOTKEY.upper()}",
-            font=("맑은 고딕", 9),
-            foreground="gray"
+            font=("맑은 고딕", 10),
+            bg="#2C3E50",
+            fg="#95A5A6"
         )
-        self.hotkey_label.pack()
+        self.hotkey_label.pack(pady=(0, 10))
 
         # 닫기 버튼
-        self.close_button = ttk.Button(
-            self.root,
+        self.close_button = tk.Button(
+            main_frame,
             text="종료",
-            command=self.on_close
+            command=self.on_close,
+            font=("맑은 고딕", 10),
+            bg="#E74C3C",
+            fg="white",
+            activebackground="#C0392B",
+            activeforeground="white",
+            relief="flat",
+            cursor="hand2",
+            pady=6,
+            padx=20
         )
-        self.close_button.pack(pady=5)
+        self.close_button.pack()
 
         # 모델 로드 (백그라운드에서)
-        self.status_label.config(text="⏳ 모델 로딩 중...")
+        self.status_label.config(text="⏳ 모델 로딩 중...", bg="#3498DB")  # 파란색
         self.root.update()
         threading.Thread(target=self.load_model, daemon=True).start()
 
@@ -84,10 +115,16 @@ class WhisperKeyboardApp:
             print(f"'{MODEL_NAME}' 모델 로딩 중... (Device: {DEVICE})")
             self.model = whisper.load_model(MODEL_NAME, device=DEVICE)
             print("모델 로드 완료!")
-            self.root.after(0, lambda: self.status_label.config(text="⏸️ 대기 중"))
+            self.root.after(0, lambda: self.status_label.config(
+                text="⏸️ 대기 중",
+                bg="#34495E"  # 기본 배경색
+            ))
         except Exception as e:
             print(f"모델 로드 실패: {e}")
-            self.root.after(0, lambda: self.status_label.config(text=f"❌ 오류: {e}"))
+            self.root.after(0, lambda: self.status_label.config(
+                text=f"❌ 오류",
+                bg="#C0392B"  # 다크 레드
+            ))
 
     def toggle_recording(self):
         """녹음 시작/종료 토글"""
@@ -108,7 +145,10 @@ class WhisperKeyboardApp:
         self.frames = []
 
         print("녹음 시작...")
-        self.root.after(0, lambda: self.status_label.config(text="🔴 녹음 중..."))
+        self.root.after(0, lambda: self.status_label.config(
+            text="🔴 녹음 중...",
+            bg="#E74C3C"  # 빨간색
+        ))
 
         # 오디오 콜백
         def audio_callback(indata, frame_count, time_info, status):
@@ -127,7 +167,10 @@ class WhisperKeyboardApp:
         except Exception as e:
             print(f"녹음 시작 실패: {e}")
             self.is_recording = False
-            self.root.after(0, lambda: self.status_label.config(text=f"❌ 오류: {e}"))
+            self.root.after(0, lambda: self.status_label.config(
+                text=f"❌ 오류",
+                bg="#C0392B"  # 다크 레드
+            ))
 
     def stop_recording(self):
         """녹음 종료 및 변환"""
@@ -140,12 +183,18 @@ class WhisperKeyboardApp:
             self.stream = None
 
         print("녹음 종료. 변환 중...")
-        self.root.after(0, lambda: self.status_label.config(text="⏳ 변환 중..."))
+        self.root.after(0, lambda: self.status_label.config(
+            text="⏳ 변환 중...",
+            bg="#F39C12"  # 주황색
+        ))
 
         # 녹음 데이터 처리
         if len(self.frames) == 0:
             print("녹음된 데이터가 없습니다.")
-            self.root.after(0, lambda: self.status_label.config(text="⏸️ 대기 중"))
+            self.root.after(0, lambda: self.status_label.config(
+                text="⏸️ 대기 중",
+                bg="#34495E"  # 기본 배경색
+            ))
             return
 
         # 백그라운드에서 변환
@@ -176,11 +225,17 @@ class WhisperKeyboardApp:
                 print("변환된 텍스트가 없습니다.")
 
             # 상태 복원
-            self.root.after(0, lambda: self.status_label.config(text="⏸️ 대기 중"))
+            self.root.after(0, lambda: self.status_label.config(
+                text="⏸️ 대기 중",
+                bg="#34495E"  # 기본 배경색
+            ))
 
         except Exception as e:
             print(f"변환 실패: {e}")
-            self.root.after(0, lambda: self.status_label.config(text=f"❌ 오류: {e}"))
+            self.root.after(0, lambda: self.status_label.config(
+                text=f"❌ 오류",
+                bg="#C0392B"  # 다크 레드
+            ))
 
     def on_close(self):
         """앱 종료"""

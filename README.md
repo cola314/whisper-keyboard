@@ -4,15 +4,11 @@ Whisper 로컬 음성 인식 프로젝트
 
 ## 기능
 
-- **gui_app.py**: 데스크톱 앱 (추천)
+- **gui_app.py**: 데스크톱 앱
   - Ctrl+Alt+H 글로벌 단축키로 녹음 시작/종료
   - 음성을 텍스트로 변환 후 자동 입력
   - 한글/영문 모두 지원
   - 백그라운드에서 동작
-- **mic.py**: 마이크 음성 인식 (Push-to-Talk)
-  - Enter 누르면 녹음 시작
-  - 다시 Enter 누르면 인식 시작
-- **transcribe_file.py**: 오디오 파일 음성 인식
 
 ## 설치
 
@@ -36,7 +32,7 @@ Whisper 로컬 음성 인식 프로젝트
 
 ## 사용법
 
-### 데스크톱 앱 (추천)
+### 데스크톱 앱
 
 ```bash
 ./run.sh
@@ -54,18 +50,6 @@ python gui_app.py
 3. 음성으로 말하기
 4. 다시 `Ctrl+Alt+H` 눌러서 녹음 종료
 5. 변환된 텍스트가 자동으로 입력됨
-
-### 마이크 음성 인식 (CLI)
-
-```bash
-python mic.py
-```
-
-### 오디오 파일 인식
-
-```bash
-python transcribe_file.py <audio_file_path>
-```
 
 ## 요구사항
 

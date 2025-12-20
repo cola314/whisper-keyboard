@@ -172,8 +172,8 @@ class WhisperKeyboardCloudApp:
             with open(temp_file, "rb") as audio_file:
                 transcription = self.client.audio.transcriptions.create(
                     model="whisper-1",
-                    file=audio_file,
-                    language="ko"  # 한국어 지정
+                    file=audio_file
+                    # language 파라미터 제거 -> 자동 언어 감지 (멀티 언어 지원)
                 )
 
             text = transcription.text.strip()

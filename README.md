@@ -14,22 +14,22 @@ Whisper 로컬 음성 인식 프로젝트
   - 다시 Enter 누르면 인식 시작
 - **transcribe_file.py**: 오디오 파일 음성 인식
 
-## 설치 (Windows)
+## 설치
 
 ### 1. 의존성 설치
 
 ```bash
-sync.bat
+./sync.sh
 ```
 
 ⚠️ **중요**: CUDA 의존성 유지
 
-`sync.bat`은 `uv sync --no-install-workspace`를 실행하여 CUDA 버전의 PyTorch가 CPU 버전으로 교체되는 것을 방지합니다.
+`sync.sh`는 `uv sync --no-install-workspace`를 실행하여 CUDA 버전의 PyTorch가 CPU 버전으로 교체되는 것을 방지합니다.
 
 ### 2. CUDA PyTorch 설치
 
 ```bash
-install_cuda.bat
+./install_cuda.sh
 ```
 
 이 스크립트는 CUDA 11.8 버전의 PyTorch를 설치하고 CUDA 사용 가능 여부를 확인합니다.
@@ -39,7 +39,7 @@ install_cuda.bat
 ### 데스크톱 앱 (추천)
 
 ```bash
-run.bat
+./run.sh
 ```
 
 또는

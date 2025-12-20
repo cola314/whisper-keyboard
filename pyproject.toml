@@ -13,6 +13,9 @@ dependencies = [
     "torch",
     "torchvision",
     "torchaudio",
+    "openai>=2.14.0",
+    "python-dotenv>=1.2.1",
+    "pyperclip>=1.11.0",
 ]
 
 [tool.uv.sources]

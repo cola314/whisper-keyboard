@@ -4,15 +4,9 @@
 
 ## 설치
 
-### 요구사항
-
-- Python 3.11 이상
-- uv 패키지 관리자
-
-### 설치 방법
-
 ```bash
-setup.bat
+sync.bat
+install_cuda.bat
 ```
 
 ## 사용법

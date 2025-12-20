@@ -1,0 +1,213 @@
+"""
+Whisper 키보드 데스크톱 앱
+Ctrl+Alt+H로 음성 녹음 및 텍스트 입력
+"""
+import threading
+import queue
+import tkinter as tk
+from tkinter import ttk
+import numpy as np
+import sounddevice as sd
+import whisper
+import torch
+import keyboard
+import pyautogui
+
+# 설정
+SAMPLE_RATE = 16000
+MODEL_NAME = "medium"
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+HOTKEY = "ctrl+alt+h"
+
+
+class WhisperKeyboardApp:
+    def __init__(self):
+        # 상태 변수
+        self.is_recording = False
+        self.frames = []
+        self.stream = None
+        self.model = None
+
+        # 스레드 통신
+        self.recording_event = threading.Event()
+        self.processing_queue = queue.Queue()
+
+        # GUI 초기화
+        self.root = tk.Tk()
+        self.root.title("Whisper Keyboard")
+        self.root.attributes('-topmost', True)  # 항상 최상위
+        self.root.geometry("250x100+1650+20")  # 우상단 위치
+        self.root.resizable(False, False)
+
+        # 상태 레이블
+        self.status_label = ttk.Label(
+            self.root,
+            text="⏸️ 대기 중",
+            font=("맑은 고딕", 14),
+            anchor="center"
+        )
+        self.status_label.pack(pady=10, fill="x")
+
+        # 단축키 안내
+        self.hotkey_label = ttk.Label(
+            self.root,
+            text=f"단축키: {HOTKEY.upper()}",
+            font=("맑은 고딕", 9),
+            foreground="gray"
+        )
+        self.hotkey_label.pack()
+
+        # 닫기 버튼
+        self.close_button = ttk.Button(
+            self.root,
+            text="종료",
+            command=self.on_close
+        )
+        self.close_button.pack(pady=5)
+
+        # 모델 로드 (백그라운드에서)
+        self.status_label.config(text="⏳ 모델 로딩 중...")
+        self.root.update()
+        threading.Thread(target=self.load_model, daemon=True).start()
+
+        # 글로벌 단축키 등록
+        keyboard.add_hotkey(HOTKEY, self.toggle_recording)
+
+        # 윈도우 닫기 이벤트
+        self.root.protocol("WM_DELETE_WINDOW", self.on_close)
+
+    def load_model(self):
+        """Whisper 모델 로드"""
+        try:
+            print(f"'{MODEL_NAME}' 모델 로딩 중... (Device: {DEVICE})")
+            self.model = whisper.load_model(MODEL_NAME, device=DEVICE)
+            print("모델 로드 완료!")
+            self.root.after(0, lambda: self.status_label.config(text="⏸️ 대기 중"))
+        except Exception as e:
+            print(f"모델 로드 실패: {e}")
+            self.root.after(0, lambda: self.status_label.config(text=f"❌ 오류: {e}"))
+
+    def toggle_recording(self):
+        """녹음 시작/종료 토글"""
+        if not self.model:
+            print("모델이 아직 로드되지 않았습니다.")
+            return
+
+        if self.is_recording:
+            # 녹음 종료
+            self.stop_recording()
+        else:
+            # 녹음 시작
+            self.start_recording()
+
+    def start_recording(self):
+        """녹음 시작"""
+        self.is_recording = True
+        self.frames = []
+
+        print("녹음 시작...")
+        self.root.after(0, lambda: self.status_label.config(text="🔴 녹음 중..."))
+
+        # 오디오 콜백
+        def audio_callback(indata, frame_count, time_info, status):
+            if status:
+                print(f"오디오 상태: {status}")
+            self.frames.append(indata.copy())
+
+        # 녹음 스트림 시작
+        try:
+            self.stream = sd.InputStream(
+                samplerate=SAMPLE_RATE,
+                channels=1,
+                callback=audio_callback
+            )
+            self.stream.start()
+        except Exception as e:
+            print(f"녹음 시작 실패: {e}")
+            self.is_recording = False
+            self.root.after(0, lambda: self.status_label.config(text=f"❌ 오류: {e}"))
+
+    def stop_recording(self):
+        """녹음 종료 및 변환"""
+        self.is_recording = False
+
+        # 스트림 종료
+        if self.stream:
+            self.stream.stop()
+            self.stream.close()
+            self.stream = None
+
+        print("녹음 종료. 변환 중...")
+        self.root.after(0, lambda: self.status_label.config(text="⏳ 변환 중..."))
+
+        # 녹음 데이터 처리
+        if len(self.frames) == 0:
+            print("녹음된 데이터가 없습니다.")
+            self.root.after(0, lambda: self.status_label.config(text="⏸️ 대기 중"))
+            return
+
+        # 백그라운드에서 변환
+        threading.Thread(target=self.process_audio, daemon=True).start()
+
+    def process_audio(self):
+        """음성 변환 및 키보드 입력"""
+        try:
+            # 오디오 데이터 준비
+            audio = np.concatenate(self.frames, axis=0).flatten()
+            audio_float = audio.astype(np.float32)
+
+            # Whisper 변환
+            print("Whisper 변환 중...")
+            result = self.model.transcribe(audio_float)
+            text = result['text'].strip()
+
+            print(f"변환 결과: {text}")
+
+            if text:
+                # 키보드 입력
+                print("키보드 입력 중...")
+                pyautogui.write(text, interval=0.02)
+                print("입력 완료!")
+            else:
+                print("변환된 텍스트가 없습니다.")
+
+            # 상태 복원
+            self.root.after(0, lambda: self.status_label.config(text="⏸️ 대기 중"))
+
+        except Exception as e:
+            print(f"변환 실패: {e}")
+            self.root.after(0, lambda: self.status_label.config(text=f"❌ 오류: {e}"))
+
+    def on_close(self):
+        """앱 종료"""
+        print("앱 종료 중...")
+
+        # 녹음 중이면 종료
+        if self.is_recording and self.stream:
+            self.stream.stop()
+            self.stream.close()
+
+        # 단축키 해제
+        try:
+            keyboard.unhook_all_hotkeys()
+        except:
+            pass
+
+        self.root.quit()
+        self.root.destroy()
+
+    def run(self):
+        """앱 실행"""
+        print(f"Whisper Keyboard 시작!")
+        print(f"단축키: {HOTKEY.upper()}")
+        print(f"Device: {DEVICE}")
+        self.root.mainloop()
+
+
+def main():
+    app = WhisperKeyboardApp()
+    app.run()
+
+
+if __name__ == "__main__":
+    main()

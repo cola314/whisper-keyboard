@@ -46,16 +46,6 @@ class WhisperKeyboardApp:
         main_frame = tk.Frame(self.root, bg="#2C3E50")
         main_frame.pack(fill="both", expand=True, padx=20, pady=20)
 
-        # 타이틀
-        title_label = tk.Label(
-            main_frame,
-            text="🎤 Whisper Local",
-            font=("맑은 고딕", 16, "bold"),
-            bg="#2C3E50",
-            fg="#ECF0F1"
-        )
-        title_label.pack(pady=(0, 15))
-
         # 상태 프레임
         status_frame = tk.Frame(main_frame, bg="#34495E", relief="flat", bd=0)
         status_frame.pack(fill="x", pady=(0, 15))

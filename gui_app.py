@@ -4,6 +4,7 @@ Ctrl+Alt+H로 음성 녹음 및 텍스트 입력
 """
 import threading
 import queue
+import time
 import tkinter as tk
 from tkinter import ttk
 import numpy as np
@@ -12,6 +13,7 @@ import whisper
 import torch
 import keyboard
 import pyautogui
+import pyperclip
 
 # 설정
 SAMPLE_RATE = 16000
@@ -164,9 +166,11 @@ class WhisperKeyboardApp:
             print(f"변환 결과: {text}")
 
             if text:
-                # 키보드 입력
+                # 키보드 입력 (클립보드 사용)
                 print("키보드 입력 중...")
-                pyautogui.write(text, interval=0.02)
+                pyperclip.copy(text)
+                time.sleep(0.1)  # 클립보드 복사 안정화
+                pyautogui.hotkey('ctrl', 'v')
                 print("입력 완료!")
             else:
                 print("변환된 텍스트가 없습니다.")

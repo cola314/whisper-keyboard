@@ -1,6 +1,6 @@
 """
 Whisper 키보드 데스크톱 앱
-Ctrl+Alt+H로 음성 녹음 및 텍스트 입력
+Ctrl+Alt+V로 음성 녹음 및 텍스트 입력
 """
 import threading
 import queue
@@ -19,7 +19,7 @@ import pyperclip
 SAMPLE_RATE = 16000
 MODEL_NAME = "medium"
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-HOTKEY = "ctrl+alt+h"
+HOTKEY = "ctrl+alt+v"
 
 
 class WhisperKeyboardApp:
